@@ -1,0 +1,72 @@
+{
+	"metadata":{
+		"location":"settings:",
+		"type":"catagory",
+		"name":"Metadata",
+		"description":"Settings for Chrysalis's Metadata (we love metadata here)"
+	},
+	"metadata_directory":{
+		"location":"settings:metadata",
+		"type":"directory",
+		"name":"Metadata Directory",
+		"description":"Where Metadata is Stored, to make derivative paths use 'Metadata:'",
+		"namespace":"Metadata",
+		"default":"Chrysalis:metadata"
+	},
+	"covers":{
+		"location":"settings:metadata",
+		"type":"catagory",
+		"name":"Covers",
+		"description":"Cover Art Settings"
+	},
+	"cover_directory":{
+		"location":"settings:metadata/covers",
+		"type":"directory",
+		"name":"Cover Art Directory",
+		"description":"Where Artist and Artist(Type) Cover Art is Stored, to make derivative paths use 'Covers:'",
+		"namespace":"Covers",
+		"default":"Chrysalis:covers"
+	},
+	"album_cover_directory":{
+		"location":"settings:metadata/covers",
+		"type":"directory",
+		"name":"Album Cover Art Directory",
+		"description":"Where Album Cover Art is Stored",
+		"default":"Covers:album"
+	},
+	"cover_override_directory":{
+		"location":"settings:metadata/covers",
+		"type":"directory",
+		"name":"Cover Art Override Directory",
+		"description":"Where Cover Art Overrides are Stored",
+		"default":"Covers:override"
+	},
+	"backgrounds":{
+		"location":"settings:metadata",
+		"type":"catagory",
+		"name":"Backgrounds",
+		"description":"Background Art Settings"
+	},
+	"background_art_directory":{
+		"location":"settings:metadata/backgrounds",
+		"type":"directory",
+		"name":"Background Art Directory",
+		"description":"Where Artist and Artist(Type) Background Art is Stored, to make derivative paths use 'Backgrounds:'",
+		"namespace":"Backgrounds",
+		"default":"Chrysalis:backgrounds"
+	},
+	"album_background_art_directory":{
+		"location":"settings:metadata/backgrounds",
+		"type":"directory",
+		"name":"Album Background Art Directory",
+		"description":"Where Album background Art is Stored",
+		"default":"Backgrounds:album"
+	},
+	"background_art_override_directory":{
+		"location":"settings:metadata/backgrounds",
+		"type":"directory",
+		"name":"Background Art Override Directory",
+		"description":"Where Background Art Overrides are Stored",
+		"default":"Backgrounds:override"
+	}
+}

@@ -1,0 +1,36 @@
+{
+	"general":{
+		"location":"settings:",
+		"type":"category",
+		"name":"General",
+		"description":"General Chrysalis Settings."
+	},
+	"chrysalis":{
+		"location":"settings:general",
+		"type":"category",
+		"name":"Chrysalis",
+		"description":"Global Settings for Chrysalis"
+	},
+	"directory":{
+		"location":"settings:general/chrysalis",
+		"type":"directory",
+		"name":"Main Directory",
+		"description":"Chrysalis's Main Directory, to make derivative Paths use 'Chrysalis:'",
+		"namespace":"Chrysalis",
+		"default":"~/chrysalis"
+	},
+	"settings":{
+		"location":"settings:general",
+		"type":"category",
+		"name":"Settings",
+		"description":"How Settings behave"
+	},
+	"settings_directory":{
+		"location":"settings:general/settings",
+		"type":"directory",
+		"name":"Save Location",
+		"description":"Where Chrysalis's Settings are Saved, to make derivative Paths use 'Settings:'",
+		"namespace":"Settings",
+		"default":"Chrysalis:settings"
+	}
+}

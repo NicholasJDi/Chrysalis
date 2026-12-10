@@ -27,9 +27,7 @@ rpc.handle("metadata:create", (event, id, path, uri) => {
 rpc.handle("metadata:load", async (event, id, path) => {
 	try {
 		metadata[id] = JSON.parse(
-			await fs.readFile(
-				path, 'utf8'
-			)
+			await rpc.invoke('electron:file.get', path)
 		);
 		return metadata[id].path;
 	} catch (e) {
@@ -41,8 +39,7 @@ rpc.handle("metadata:load", async (event, id, path) => {
 rpc.handle("metadata:save", async (event, id, path) => {
 	try {
 		await fs.mkdir(Path.dirname(path), { recursive: true });
-		await fs.writeFile(
-			path,
+		await rpc.invoke('electron:file.set', path,
 			JSON.stringify(metadata[id], null, '\t')
 		);
 	} catch (e) {
@@ -50,7 +47,7 @@ rpc.handle("metadata:save", async (event, id, path) => {
 	}
 });
 
-// get a metadata dict
+// get a metadata dict or one of its properties
 rpc.handle("metadata:get", (event, id, property = "") => {
 	if (!id) return;
 	if (typeof property !== 'string') throw new Error('Invalid property name');

@@ -8,6 +8,8 @@
 	"permissions": {
 		"main": [
 			"app:version",
+			"electron:file.get",
+			"electron:file.set",
 			"player:play",
 			"player:pause",
 			"player:stop",
@@ -15,18 +17,18 @@
 			"player:volume.set",
 			"player:loop",
 			"player:shuffle",
-			"library:expand-path"
+			"settings:get",
+			"settings:path"
 		],
 		"subscribe": [
 			"quit-requested",
-			"playlist-changed",
 			"track-changed",
 			"loop-changed",
 			"shuffle-changed",
 			"state-changed",
 			"position-changed",
-			"seeked",
-			"volume-changed"
+			"volume-changed",
+			"track-loaded"
 		]
 	}
 }

@@ -1,0 +1,21 @@
+{
+	"library":{
+		"location":"settings:",
+		"type":"catagory",
+		"name":"Library",
+		"description":"How Chrysalis's Library behaves"
+	},
+	"music":{
+		"location":"settings:library",
+		"type":"catagory",
+		"name":"Music",
+		"description":"Settings related to Music"
+	},
+	"music_directory":{
+		"location":"settings:library/music",
+		"type":"directory",
+		"name":"Music Directory",
+		"description":"The directory Music is stored in, to make derivative Paths use 'Music:'",
+		"namespace":"Music"
+	}
+}

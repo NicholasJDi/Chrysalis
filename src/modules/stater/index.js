@@ -1,29 +1,25 @@
-const fs = require("fs/promises");
 const Path = require("path");
 
 let API;
-
-let CHRYSALIS_DIRECTORY;
 
 let state = null;
 let loading = false;
 
 async function _init(api) {
 	API = api;
-	CHRYSALIS_DIRECTORY = await API.invoke('library:expand-path', '~/chrysalis');
 	API.handle("save", () => {
 		save()
 	});
 	API.handle("load", () => {
 		load()
 	});
+	load();
 }
 
 async function save() {
 	try {
-		await fs.mkdir(CHRYSALIS_DIRECTORY, { recursive: true });
-		await fs.writeFile(
-			Path.join(CHRYSALIS_DIRECTORY, 'state.json'),
+		await API.invoke('electron:file.set',
+			Path.join(API.invoke('settings:path', API.invoke('settings:get', 'settings:general/chrysalis/directory')), 'state.json'),
 			JSON.stringify(state, null, '\t')
 		);
 	} catch (e) {
@@ -35,29 +31,28 @@ async function load() {
 	loading = true;
 	try {
 		state = JSON.parse(
-			await fs.readFile(
-				Path.join(CHRYSALIS_DIRECTORY, 'state.json'), 'utf8'
+			await API.invoke('electron:file.get',
+				Path.join(API.invoke('settings:path', API.invoke('settings:get', 'settings:general/chrysalis/directory')), 'state.json')
 			)
 		);
-		if (!state) {
-			return;
-		}
-		if (state.volume !== undefined) {
-			await API.invoke('player:volume.set', state.volume);
-		}
-		if (state.looping !== undefined) {
-			await API.invoke('player:loop', state.looping);
-		}
-		if (state.shuffled !== undefined) {
-			await API.invoke('player:shuffle', state.shuffled);
-		}
-		if (state.id) {
-			await API.invoke('player:play', state.id)
-			if (!state.playing) {
-				await API.invoke('player:pause');
+		if (state) {
+			if (state.volume !== undefined) {
+				await API.invoke('player:volume.set', state.volume);
 			}
-			if (!state.time) {
-				loading = false;
+			if (state.looping !== undefined) {
+				await API.invoke('player:loop', state.looping);
+			}
+			if (state.shuffled !== undefined) {
+				await API.invoke('player:shuffle', state.shuffled);
+			}
+			if (state.id) {
+				await API.invoke('player:play', state.id)
+				if (!state.playing) {
+					await API.invoke('player:pause');
+				}
+				if (!state.time) {
+					loading = false;
+				}
 			}
 		}
 	} catch (e) {
@@ -65,18 +60,13 @@ async function load() {
 	}
 	if (!state) {
 		state = {};
+		loading = false;
 	}
 	state.version = await API.invoke('app:version');
 }
 
 async function _quitRequested() {
 	await save();
-}
-
-async function _playlistChanged() {
-	if (!state) {
-		await load();
-	}
 }
 
 function _trackChanged(id) {
@@ -105,26 +95,25 @@ function _positionChanged(time) {
 	state.time = time;
 }
 
-function _seeked(time) {
-	if (loading) {
-		API.invoke('player:time.set', state.time)
-		loading = false;
-	}
-}
-
 function _volumeChanged(volume) {
 	state.volume = volume;
+}
+
+function _trackLoaded() {
+	if (loading) {
+		API.invoke('player:time.set', state.time);
+		loading = false;
+	}
 }
 
 module.exports = {
 	_init,
 	_quitRequested,
-	_playlistChanged,
 	_trackChanged,
 	_loopChanged,
 	_shuffleChanged,
 	_stateChanged,
 	_positionChanged,
-	_seeked,
-	_volumeChanged
+	_volumeChanged,
+	_trackLoaded
 };

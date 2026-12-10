@@ -410,7 +410,7 @@ async function startPlayer() {
 			} else {
 				const playlist = await player.get('playlist');
 				const current = playlist[pos];
-				id = idIndex[current.id];
+				id = idIndex[current?.id] || 0;
 			}
 
 			await rpc.invoke('library:track-changed', id);

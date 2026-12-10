@@ -11,9 +11,9 @@ function Chrysalis() {
 	contextBridge.exposeInMainWorld("Chrysalis", {
 		library: {
 			metadata: {
-				getMetadataFromFile: (path) => ipcRenderer.invoke('library:get-metadata', path)
+				get: (id) => ipcRenderer.invoke('metadata:get', id)
 			},
-			getFiles: (directory, type, recursive) => ipcRenderer.invoke('library:scan', directory, type, recursive)
+			getFiles: (directory, type, recursive) => ipcRenderer.invoke('electron:file.scan', directory, type, recursive)
 		},
 		player: {
 
