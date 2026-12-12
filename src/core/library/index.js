@@ -111,7 +111,7 @@ rpc.handle("library:save", async () => {
 // adds a file to the index or plays it if it is already in the index
 rpc.handle("library:open", async (event, uri) => {
 	try {
-		uri = await rpc.invoke('library:uri', uri);
+		uri = rpc.invoke('library:uri', uri);
 		const id = Object.values(files).findIndex(path => rpc.invoke('library:uri.compare', path, uri));
 		if (id !== -1) {
 			await rpc.invoke('player:play', Object.keys(index)[id]);

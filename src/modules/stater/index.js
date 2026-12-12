@@ -18,6 +18,11 @@ async function _init(api) {
 
 async function save() {
 	try {
+		if (state.id === 0) {
+			delete state.id
+			delete state.playing;
+			delete state.time;
+		}
 		await API.invoke('electron:file.set',
 			Path.join(API.invoke('settings:path', API.invoke('settings:get', 'settings:general/chrysalis/directory')), 'state.json'),
 			JSON.stringify(state, null, '\t')
@@ -55,9 +60,7 @@ async function load() {
 				}
 			}
 		}
-	} catch (e) {
-		console.warn(`stater@chrysalis:load exception: ${e}`);
-	}
+	} catch {}
 	if (!state) {
 		state = {};
 		loading = false;
@@ -70,13 +73,7 @@ async function _quitRequested() {
 }
 
 function _trackChanged(id) {
-	if (id === 0) {
-		delete state.id
-		delete state.playing;
-		delete state.time;
-	} else {
-		state.id = id;
-	}
+	state.id = id;
 }
 
 function _loopChanged(looping) {

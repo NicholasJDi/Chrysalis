@@ -231,6 +231,9 @@ async function startPlayer() {
 				if (!ids?.length || !paths?.length || ids.length !== paths.length) return;
 				reloading = false
 				await player.command('playlist-clear');
+				// check if caching is disabled
+				//if (!rpc.invoke("settings:get", "settings:library/keep_playing"))
+				//	await player.command('playlist-remove', 0);
 				const playlist = await player.get('playlist');
 				let song = -1;
 				if (playlist.length) {
@@ -240,20 +243,20 @@ async function startPlayer() {
 				idIndex = {};
 				for (const id of ids) {
 					if (id === song) {
+						reloading = false;
 						const count = await player.get('playlist-count');
 						await player.command('playlist-move', 0, count);
-						const playlist = await player.get('playlist');
-						const index = playlist[await player.get('playlist-pos')].id
+						const index = playlist[0].id;
 						idIndex[index] = id;
-						reloading = false;
 					} else {
-						const path = ids.findIndex(index => index === id);
+						const path = paths[ids.indexOf(id)];;
 						if (path === -1) continue;
-						const uri = await rpc.invoke('library:uri', paths[path]);
+						const uri = await rpc.invoke('library:uri', path);
 						const index = (await player.command('loadfile', uri, 'append')).playlist_entry_id;
 						idIndex[index] = id;
 					}
 				}
+
 				rpc.invoke('player:shuffle', null);
 				rpc.invoke('modules:subscribe', 'playlist-changed');
 			} catch (e) {
@@ -268,7 +271,7 @@ async function startPlayer() {
 				if (reloading) list[0] = list[0].replace('undefined', '(cached)')
 				return list;
 			} catch (e) {
-				console.error(`player:replace exception: ${e}`);
+				console.error(`player:list exception: ${e}`);
 			}
 		});
 
@@ -409,7 +412,7 @@ async function startPlayer() {
 				if (stopped === -1) await rpc.invoke('player:stop', true);
 			} else {
 				const playlist = await player.get('playlist');
-				const current = playlist[pos];
+				const current = playlist[await player.get('playlist-pos')];
 				id = idIndex[current?.id] || 0;
 			}
 

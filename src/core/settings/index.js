@@ -64,11 +64,12 @@ rpc.handle("settings:register", (event, newSchema, name = "settings") => {
 		const value = newSchema[key];
 		if (typeof value !== 'object' || Array.isArray(value)) continue;
 
-		let path = value.location.replace('module:', `settings:modules/${name}/`) || `settings:modules/${name}`;
+		let path = value.location?.replace('module:', `settings:modules/${name}/`) || `settings:modules/${name}`;
 		const sections = path.split(':');
 		const namespace = sections.length === 2 ? sections[0] : 'settings';
 		path = path.replace(`${namespace}:`,'');
 		const fullPath = `${namespace}:${path}`;
+		const entirePath = `${fullPath}${fullPath.startsWith(':') ? '' : '/'}${key}`;
 
 		// set da value
 		if (typeof value.schema !== "string")
@@ -77,7 +78,7 @@ rpc.handle("settings:register", (event, newSchema, name = "settings") => {
 			schema[fullPath] = {};
 		schema[fullPath][key] = value;
 		if (typeof value.namespace === "string")
-			directories[value.namespace] = fullPath;
+			directories[value.namespace] = entirePath;
 	}
 });
 
@@ -151,7 +152,7 @@ rpc.handle("settings:set", (event, path, value, instance = 0) => {
 		return schema[fullPath][setting][property];
 	} else {
 		const name = schema[fullPath]?.schema;
-		if (!settings[name][fullPath])
+		if (!settings[name]?.[fullPath])
 			settings[name][fullPath] = {};
 
 		settings[name][fullPath][setting] = value;
@@ -224,7 +225,7 @@ rpc.handle("settings:save", async (event, name) => {
 	if (!settings[name]) return;
 
 	await rpc.invoke('electron:file.set',
-		Path.join(rpc.invoke('setings:path', 
+		Path.join(rpc.invoke('settings:path', 
 			rpc.invoke('settings:get', 'settings:general/settings/settings_directory')
 		), `${name}.json`),
 		JSON.stringify(settings[name])
@@ -235,7 +236,7 @@ rpc.handle("settings:save", async (event, name) => {
 rpc.handle("settings:load", async (event, name) => {
 	try {
 		const saved = await rpc.invoke('electron:file.get',
-			Path.join(rpc.invoke('setings:path', 
+			Path.join(rpc.invoke('settings:path', 
 				rpc.invoke('settings:get', 'settings:general/settings/settings_directory')
 			), `${name}.json`)
 		)
@@ -243,7 +244,7 @@ rpc.handle("settings:load", async (event, name) => {
 		for (const path of Object.keys(saved)) {
 			for (const setting of saved[path]) {
 				rpc.invoke("settings:set.absolute",
-					`${path}${path.endsWith(':') || path.endsWith('/') ? path : `${path}/`}${saved}`,
+					`${path}${path.endsWith(':') || path.endsWith('/') ? path : `${path}/`}${setting}`,
 				saved[path][setting]);
 			}
 		}
@@ -266,8 +267,6 @@ rpc.handle("settings:path", (event, path) => {
 
 
 module.exports = {
-	metadata: require("./metadata"),
-	modules: require("./module"),
 	initialize,
 	save
 };
