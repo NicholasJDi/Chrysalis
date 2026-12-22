@@ -1,3 +1,4 @@
+const { type } = require("os");
 const rpc = require("../rpc");
 const Path = require("path");
 
@@ -59,7 +60,7 @@ rpc.handle("settings:register.dynamic", (event, namespace, get = (path, instance
 // additionally if the 'module' namespace is used it automatically maps to 'settings:modules/<name>/'
 rpc.handle("settings:register", (event, newSchema, name = "settings") => {
 	if (!newSchema || typeof newSchema !== "object" || Array.isArray(newSchema))
-		throw new Error('Invalid Schema');
+		throw new Error('Invalid Settings Schema');
 	for (const key of Object.keys(newSchema)) {
 		const value = newSchema[key];
 		if (typeof value !== 'object' || Array.isArray(value)) continue;
@@ -80,6 +81,7 @@ rpc.handle("settings:register", (event, newSchema, name = "settings") => {
 		if (typeof value.namespace === "string")
 			directories[value.namespace] = entirePath;
 	}
+	console.log(schema)
 });
 
 
@@ -254,6 +256,7 @@ rpc.handle("settings:load", async (event, name) => {
 
 // helpers
 rpc.handle("settings:path", (event, path) => {
+	if (typeof path !== "string" || !path) throw new Error("Invalid Path")
 	if (path.startsWith("~/"))
 		path = Path.join(rpc.invoke('electron:home'), path.slice(2))
 	const start = path.split('/')[0]

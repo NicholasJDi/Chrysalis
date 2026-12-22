@@ -24,7 +24,7 @@ async function save() {
 			delete state.time;
 		}
 		await API.invoke('electron:file.set',
-			Path.join(API.invoke('settings:path', API.invoke('settings:get', 'settings:general/chrysalis/directory')), 'state.json'),
+			API.invoke('settings:path', API.invoke('settings:get', 'settings:player/stater_location')),
 			JSON.stringify(state, null, '\t')
 		);
 	} catch (e) {
@@ -37,7 +37,7 @@ async function load() {
 	try {
 		state = JSON.parse(
 			await API.invoke('electron:file.get',
-				Path.join(API.invoke('settings:path', API.invoke('settings:get', 'settings:general/chrysalis/directory')), 'state.json')
+				API.invoke('settings:path', API.invoke('settings:get', 'settings:player/stater_location'))
 			)
 		);
 		if (state) {

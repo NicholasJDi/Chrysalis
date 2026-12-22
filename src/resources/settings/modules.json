@@ -1,0 +1,16 @@
+{
+	"modules":{
+		"location":"settings:",
+		"type":"category",
+		"name":"Modules",
+		"description":"Chrysalis's Modules (we also love modules here)"
+	},
+	"module_directory":{
+		"location":"settings:modules",
+		"type":"directory",
+		"name":"Module Directory",
+		"description":"Where Modules are Stored, to make derivative paths use 'Module:'",
+		"namespace":"Module",
+		"default":"Chrysalis:modules"
+	}
+}

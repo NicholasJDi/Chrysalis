@@ -5,17 +5,19 @@
 		"name":"Library",
 		"description":"How Chrysalis's Library behaves"
 	},
-	"music":{
+	"index_location":{
 		"location":"settings:library",
-		"type":"catagory",
-		"name":"Music",
-		"description":"Settings related to Music"
+		"type":"file",
+		"name":"Index Location",
+		"description":"The location the Library Index is placed (the Library Index is a saved mapping of libraryID -> metadataFilepath)",
+		"default":"Chrysalis:index.json",
+		"format":"application/json"
 	},
 	"music_directory":{
-		"location":"settings:library/music",
+		"location":"settings:library",
 		"type":"directory",
 		"name":"Music Directory",
-		"description":"The directory Music is stored in, to make derivative Paths use 'Music:'",
+		"description":"The directory Music is stored in automatically, to make derivative Paths use 'Music:'",
 		"namespace":"Music"
 	}
 }

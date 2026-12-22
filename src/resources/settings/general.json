@@ -32,5 +32,17 @@
 		"description":"Where Chrysalis's Settings are Saved, to make derivative Paths use 'Settings:'",
 		"namespace":"Settings",
 		"default":"Chrysalis:settings"
+	},
+	"unregistered_behavior":{
+		"location":"settings:general/settings",
+		"type":"select",
+		"name":"Unregistered Behavior",
+		"description":"How Settings loaded or forcibly set that are not Registered behave.\n\nDelete: Unregistered Settings will be hidden and will not be saved\nHide: Unregistered Settings will be hidden until they are Registered\nShow: Unregistered Settings will be shown as Text and cannot be Modified",
+		"options":[
+			"Delete",
+			"Hide",
+			"Show"
+		],
+		"default":0
 	}
 }

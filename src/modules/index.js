@@ -1,5 +1,4 @@
 const rpc = require("../core/rpc");
-const fs = require("fs/promises");
 const Path = require("path");
 
 // temporary list until settings exist
@@ -55,6 +54,15 @@ async function activateModule(module) {
 		activeModules[module.metadata.uuid] = require('./' + parsed.name);
 	else
 		activeModules[module.metadata.uuid] = require(module.path);
+
+	try {
+		rpc.invoke("settings:register", JSON.parse(
+			await rpc.invoke("electron:file.get", Path.join(
+				module.path, 'settings-schema.json')
+			)), parsed.name
+		);
+	} catch {}
+
 	if (activeModules[module.metadata.uuid]._init) {
 		activeModules[module.metadata.uuid]._init({
 			path: module.path,
@@ -73,7 +81,7 @@ async function grabMetadata(path) {
 			Path.join(path,'metadata.json')
 		);
 		const metadata = JSON.parse(text);
-
+		
 		if (metadata.uuid === undefined) {
 			throw new Error('Module Metadata does not include a \'uuid\'');
 		} else if (typeof metadata.uuid !== "string") {
@@ -101,7 +109,7 @@ async function grabMetadata(path) {
 			}
 			throw new Error('Module Metadata does not include a valid \'version\' (must be a string)');
 		}
-
+		
 		return metadata;
 	} catch (err) {
 		console.error(`Failed to load Module Metadata for '${Path.parse(path).name}':`, err);

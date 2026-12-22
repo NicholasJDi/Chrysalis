@@ -1,0 +1,10 @@
+{
+	"stater_location":{
+		"location":"settings:player",
+		"type":"file",
+		"name":"State Save Location",
+		"description":"The location where the Player's state is saved.",
+		"default":"Chrysalis:state.json",
+		"format":"application/json"
+	}
+}

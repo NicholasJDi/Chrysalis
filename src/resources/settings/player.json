@@ -1,0 +1,8 @@
+{
+	"player":{
+		"location":"settings:",
+		"type":"category",
+		"name":"Player",
+		"description":"Settings for how the Player behaves."
+	}
+}

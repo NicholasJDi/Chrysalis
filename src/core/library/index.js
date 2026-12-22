@@ -74,7 +74,7 @@ rpc.handle("library:load", async () => {
 	try {
 		index = JSON.parse(
 			await rpc.invoke("electron:file.get",
-				Path.join(rpc.invoke('settings:path', rpc.invoke('settings:get', 'settings:general/chrysalis/directory')), 'index.json')
+				rpc.invoke('settings:path', rpc.invoke('settings:get', 'settings:library/index_location'))
 			)
 		);
 		const keys = Object.keys(index)
@@ -100,7 +100,7 @@ rpc.handle("library:save", async () => {
 		order = Object.keys(list);
 		await rpc.invoke('player:replace', order, order.map(id => files[id]));
 		await rpc.invoke("electron:file.set",
-			Path.join(rpc.invoke('settings:path', rpc.invoke('settings:get', 'settings:general/chrysalis/directory')), 'index.json'),
+			rpc.invoke('settings:path', rpc.invoke('settings:get', 'settings:library/index_location')),
 			JSON.stringify(index, null, "\t")
 		);
 	} catch (e) {

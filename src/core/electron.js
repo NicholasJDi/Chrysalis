@@ -18,8 +18,7 @@ rpc.handle("electron:file.get", async (event, path) => {
 rpc.handle("electron:file.set", async (event, path, content) => {
 	await fs.mkdir(Path.dirname(path), { recursive: true });
 	await fs.writeFile(
-		path,
-		content,
+		path, content
 	);
 });
 

@@ -1,5 +1,4 @@
 const rpc = require("../rpc");
-const fs = require("fs/promises");
 const Path = require("path");
 
 // the metadata index of libraryId -> CRSIM dict
@@ -38,7 +37,6 @@ rpc.handle("metadata:load", async (event, id, path) => {
 // save metadata to a crsim file
 rpc.handle("metadata:save", async (event, id, path) => {
 	try {
-		await fs.mkdir(Path.dirname(path), { recursive: true });
 		await rpc.invoke('electron:file.set', path,
 			JSON.stringify(metadata[id], null, '\t')
 		);
