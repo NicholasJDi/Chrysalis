@@ -1,5 +1,4 @@
 const rpc = require("../core/rpc");
-const fs = require("fs/promises");
 const Path = require("path");
 
 // temporary list until settings exist
@@ -22,8 +21,7 @@ async function doModuleStuff() {
 async function registerModules(directories) {
 	const folders = [];
 	for (const directory of directories) {
-		const entries = await fs.readdir(directory, {withFileTypes: true});
-		folders.push(...entries.filter(entry => entry.isDirectory()));
+		folders.push(...await rpc.invoke('electron:file.scan', directory, "directory"));
 	}
 	for (const module of folders) {
 		await registerModule(module);
@@ -56,6 +54,15 @@ async function activateModule(module) {
 		activeModules[module.metadata.uuid] = require('./' + parsed.name);
 	else
 		activeModules[module.metadata.uuid] = require(module.path);
+
+	try {
+		rpc.invoke("settings:register", JSON.parse(
+			await rpc.invoke("electron:file.get", Path.join(
+				module.path, 'settings-schema.json')
+			)), parsed.name
+		);
+	} catch {}
+
 	if (activeModules[module.metadata.uuid]._init) {
 		activeModules[module.metadata.uuid]._init({
 			path: module.path,
@@ -70,9 +77,11 @@ async function activateModule(module) {
 
 async function grabMetadata(path) {
 	try {
-		const text = await fs.readFile(Path.join(path,'metadata.json'), 'utf8');
+		const text = await rpc.invoke("electron:file.get",
+			Path.join(path,'metadata.json')
+		);
 		const metadata = JSON.parse(text);
-
+		
 		if (metadata.uuid === undefined) {
 			throw new Error('Module Metadata does not include a \'uuid\'');
 		} else if (typeof metadata.uuid !== "string") {
@@ -100,7 +109,7 @@ async function grabMetadata(path) {
 			}
 			throw new Error('Module Metadata does not include a valid \'version\' (must be a string)');
 		}
-
+		
 		return metadata;
 	} catch (err) {
 		console.error(`Failed to load Module Metadata for '${Path.parse(path).name}':`, err);
@@ -128,7 +137,7 @@ function invoke(id, channel, ...args) {
 		}
 		return rpc.invoke(channel, ...args);
 	} catch (e) {
-		console.log(`Invocation for '${id}' failed with error: ${e}`);
+		console.warn(`Invocation for '${id}' failed with error: ${e}`);
 	}
 }
 
@@ -140,7 +149,7 @@ function send(id, channel, ...args) {
 			throw new Error(`Permission for renderer channel '${channel}' has not been requested`);
 		return rpc.send(channel, ...args);
 	} catch (e) {
-		console.log(`Send for '${id}' failed with error: ${e}`);
+		console.warn(`Send for '${id}' failed with error: ${e}`);
 	}
 }
 
@@ -182,12 +191,14 @@ rpc.handle('modules:subscribe', async (event, id, ...args) => {
 				else throw new Error(`The module '${moduleID}' requested '${id}' but does not expose '${"_" + call}'`);
 			}
 		} catch (e) {
-			console.log(`Error while sending data to '${moduleID}': ${e}`);
+			console.warn(`Error while sending data to '${moduleID}': ${e}`);
 		}
 	}
+	const out = []
 	for (const subscriber of subscribers) {
-		await subscriber;
+		out.push(await subscriber);
 	}
+	return out;
 });
 
 module.exports = {

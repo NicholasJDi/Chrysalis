@@ -24,7 +24,7 @@ const player = mpris({
 });
 
 player.getPosition = () => {
-	return position * 1_000_000;
+	return Math.round(position * 1_000_000);
 };
 
 function _init(api) {
@@ -55,16 +55,16 @@ async function forceZero() {
 async function _metadataChanged(metadata, processed) {
 	const data = {};
 	// mpris (Media Player Remote Interfacing Specification)
-	if (processed?.id) data['mpris:trackid'] = player.objectPath(`track/${processed.id}`);
-	if (metadata?.length) data['mpris:length'] = metadata.length * 1_000_000;
-	if (processed?.art?.["_processed"]) data['mpris:artUrl'] = processed.art['_processed'];
+	if (processed?.id) data['mpris:trackid'] = player.objectPath(`track/${processed.id}`).toString();
+	if (metadata?.length) data['mpris:length'] = Math.round(metadata.length * 1_000_000).toString();
+	if (processed?.art?.["_processed"]) data['mpris:artUrl'] = processed.art['_processed'].toString();
 	// xesam (eXtEnsible Search And Metadata)
-	if (metadata?.path) data['xesam:url'] = metadata.path;
-	if (processed?.title) data['xesam:title'] = processed.title;
-	if (processed?.artists) data['xesam:artist'] = processed.artists;
-	if (processed?.album) data['xesam:album'] = processed.album;
-	if (processed?.genre) data['xesam:genre'] = processed.genre;
-	if (processed?.art?.artists) data['xesam:albumArtist'] = processed.art.artists;
+	if (metadata?.path) data['xesam:url'] = metadata.path.toString();
+	if (processed?.title) data['xesam:title'] = processed.title.toString();
+	if (processed?.artists) data['xesam:artist'] = processed.artists.toString();
+	if (processed?.album) data['xesam:album'] = processed.album.toString();
+	if (processed?.genre) data['xesam:genre'] = processed.genre.toString();
+	if (processed?.art?.artists) data['xesam:albumArtist'] = processed.art.artists.toString();
 	if (processed?.disc) data['xesam:discNumber'] = processed.disc.toString()
 	if (processed?.track) data['xesam:trackNumber'] = processed.track.toString()
 	if (processed?.lyric) data['xesam:asText'] = processed.lyric.toString()

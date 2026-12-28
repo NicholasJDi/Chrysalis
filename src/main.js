@@ -36,7 +36,7 @@ if (!gotLock) {
 	app.commandLine.appendSwitch('disable-features', 'HardwareMediaKeyHandling,MediaSessionService');
 	app.setName('Chrysalis');
 	app.whenReady().then(async () => {
-		core.settings.initialize();
+		await core.settings.initialize();
 		createWindow();
 		core.rpc.allowSends(window);
 		window.once("ready-to-show", async () => {
@@ -45,13 +45,14 @@ if (!gotLock) {
 		});
 		registerProcesses();
 		await core.player.startPlayer();
-		core.library.init()
+		await core.library.init();
 		core.command.prepareServer();
 		await modules.doModuleStuff();
 	});
 
 	function registerProcesses() {
 		core.rpc.handle("app:quit", async () => {
+			await core.settings.save();
 			await core.rpc.invoke('modules:subscribe', 'quit-requested');
 			app.quit();
 		});
