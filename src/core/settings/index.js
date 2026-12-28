@@ -30,12 +30,12 @@ const directories = {};
 // a dict of the namespaces that are dynamic, saved as { "<namespace>":{ "get": <func>, "set": <func> } }
 const dynamic = {};
 
-// a dict of the schema registered as a object (settings.general.catagory.setting ect)
+// a dict of the schema registered as a object (settings:general/category.setting ect)
 //
 // the schema a setting schema was added by is saved as 'schema' in each setting schema
 const schema = {};
 
-// a dict of the settings values that are not default (schema.settings.general.catagoy.setting ect)
+// a dict of the settings values that are not default (schema.settings:general/category.setting ect)
 //
 // dynamic namespaces are managed by custom code, and will not be saved in this dict
 const settings = {};
@@ -52,6 +52,10 @@ rpc.handle("settings:register.dynamic", (event, namespace, get = (path, instance
 		'get':get,
 		'set':set
 	};
+});
+
+rpc.handle("settings:unregister.dynamic", (event, namespace) => {
+	delete dynamic[namespace];
 });
 
 // register a settings schema, 'name' is the name the settings file will be placed as under the settings directory
@@ -81,12 +85,40 @@ rpc.handle("settings:register", (event, newSchema, name = "settings") => {
 		if (typeof value.namespace === "string")
 			directories[value.namespace] = entirePath;
 	}
-	console.log(schema)
+});
+
+// unregister a settings schema
+//
+// by default unregistered settings are not saved automatically.
+rpc.handle("settings:unregister", (event, oldSchema, name = "settings") => {
+	if (!oldSchema || typeof oldSchema !== "object" || Array.isArray(oldSchema))
+		throw new Error('Invalid Settings Schema');
+	for (const key of Object.keys(oldSchema)) {
+		const value = oldSchema[key];
+		if (typeof value !== 'object' || Array.isArray(value)) continue;
+
+		let path = value.location?.replace('module:', `settings:modules/${name}/`) || `settings:modules/${name}`;
+		const sections = path.split(':');
+		const namespace = sections.length === 2 ? sections[0] : 'settings';
+		path = path.replace(`${namespace}:`,'');
+		const fullPath = `${namespace}:${path}`;
+		const entirePath = `${fullPath}${fullPath.startsWith(':') ? '' : '/'}${key}`;
+
+		// obliterate da value
+		if (schema[fullPath]?.[key]?.schema === (typeof value.schema === "string" ? value.schema : name))
+			delete schema[fullPath][key];
+		if (directories[value.namespace] === entirePath)
+			delete directories[value.namespace];
+		// clean up
+		if (schema[fullPath] && !Object.keys(schema[fullPath]).length)
+			delete schema[fullPath];
+	}
 });
 
 
 // get a setting at a settings path
 // if a value does not exist and path is not within the schema, null is returned
+// (null is also returned on some special types by default, such as buttons)
 //
 // 'instance' points to what instance to access if the namespace is dynamic
 rpc.handle("settings:get", (event, path, instance = 0) => {
@@ -94,11 +126,11 @@ rpc.handle("settings:get", (event, path, instance = 0) => {
 	const sections = path.split(':');
 	const namespace = sections.length === 2 ? sections[0] : 'settings';
 	path = path.replace(`${namespace}:`,'');
-	
+
 	const id = path.split('/').pop();
 	path = path.slice(0, id.length * -1);
 	if (path.endsWith('/')) path = path.slice(0, -1);
-	
+
 	const fullPath = `${namespace}:${path}`;
 	const entirePath = `${fullPath}${fullPath.startsWith(':') ? '' : '/'}${id}`;
 
@@ -118,6 +150,31 @@ rpc.handle("settings:get", (event, path, instance = 0) => {
 	return out;
 });
 
+// get a setting property at a settings path
+// if a property does not exist, null is returned
+//
+// (to check if a setting exists, get the property 'type')
+rpc.handle("settings:get.property", (event, path, property) => {
+	// regulate path
+	const sections = path.split(':');
+	const namespace = sections.length === 2 ? sections[0] : 'settings';
+	path = path.replace(`${namespace}:`,'');
+
+	const id = path.split('/').pop();
+	path = path.slice(0, id.length * -1);
+	if (path.endsWith('/')) path = path.slice(0, -1);
+
+	const fullPath = `${namespace}:${path}`;
+	const entirePath = `${fullPath}${fullPath.startsWith(':') ? '' : '/'}${id}`;
+
+	// get da value
+	const out = settings[schema[fullPath]?.[id]?.schema]?.[fullPath]?.[id]?.[property];
+	if (typeof out === "undefined")
+		return null;
+
+	return out;
+});
+
 // set a setting at a settings path
 //
 // 'instance' points to what instance to access if the namespace is dynamic
@@ -126,17 +183,16 @@ rpc.handle("settings:set", (event, path, value, instance = 0) => {
 	const sections = path.split(':');
 	const namespace = sections.length === 2 ? sections[0] : 'settings';
 	path = path.replace(`${namespace}:`,'');
-	
+
 	const id = path.split('/').pop();
 	path = path.slice(0, id.length * -1);
 	if (path.endsWith('/')) path = path.slice(0, -1);
-	
+
 	const fullPath = `${namespace}:${path}`;
 	const entirePath = `${fullPath}${fullPath.startsWith(':') ? '' : '/'}${id}`;
 
 	// type checking (TODO)
 	const type = schema[fullPath]?.[id]?.type;
-	
 
 	// check if dynamic
 	if (dynamic[namespace]) {
@@ -144,22 +200,40 @@ rpc.handle("settings:set", (event, path, value, instance = 0) => {
 	}
 
 	// set da value
-	const [setting, property] = id.split('.');
+	const name = schema[fullPath]?.schema;
+	if (!settings[name])
+		settings[name] = {};
+	if (!settings[name]?.[fullPath])
+		settings[name][fullPath] = {};
 
+	settings[name][fullPath][id] = value;
+	return settings[name][fullPath][id];
+});
+
+// set a setting property at a settings path
+rpc.handle("settings:set.property", (event, path, property, value) => {
+	// regulate path
+	const sections = path.split(':');
+	const namespace = sections.length === 2 ? sections[0] : 'settings';
+	path = path.replace(`${namespace}:`,'');
+
+	const id = path.split('/').pop();
+	path = path.slice(0, id.length * -1);
+	if (path.endsWith('/')) path = path.slice(0, -1);
+
+	const fullPath = `${namespace}:${path}`;
+	const entirePath = `${fullPath}${fullPath.startsWith(':') ? '' : '/'}${id}`;
+
+	// set da value
 	if (property) {
-		if (!schema[fullPath]?.[setting]) return null;
+		if (!schema[fullPath]?.[id]) return null;
 		if (typeof value === "string" && property === "namespace")
 			directories[value] = entirePath.split('.')[0];
-		schema[fullPath][setting][property] = value;
-		return schema[fullPath][setting][property];
-	} else {
-		const name = schema[fullPath]?.schema;
-		if (!settings[name]?.[fullPath])
-			settings[name][fullPath] = {};
-
-		settings[name][fullPath][setting] = value;
-		return settings[name][fullPath][setting];
+		schema[fullPath][id][property] = value;
+		return schema[fullPath][id][property];
 	}
+
+	return null;
 });
 
 // set a non dynamic setting no matter what (can cause things to explode)
@@ -168,15 +242,17 @@ rpc.handle("settings:set.absolute", (event, path, value) => {
 	const sections = path.split(':');
 	const namespace = sections.length === 2 ? sections[0] : 'settings';
 	path = path.replace(`${namespace}:`,'');
-	
+
 	const id = path.split('/').pop();
 	path = path.slice(0, id.length * -1);
 	if (path.endsWith('/')) path = path.slice(0, -1);
-	
+
 	const fullPath = `${namespace}:${path}`;
 
 	// set da value
 	const name = schema[fullPath]?.schema;
+	if (!settings[name])
+		settings[name] = {};
 	if (!settings[name][fullPath])
 		settings[name][fullPath] = {};
 
@@ -191,20 +267,39 @@ rpc.handle("settings:default", (event, path) => {
 	const sections = path.split(':');
 	const namespace = sections.length === 2 ? sections[0] : 'settings';
 	path = path.replace(`${namespace}:`,'');
-	
+
 	const id = path.split('/').pop();
 	path = path.slice(0, id.length * -1);
 	if (path.endsWith('/')) path = path.slice(0, -1);
-	
+
 	const fullPath = `${namespace}:${path}`;
+	const entirePath = `${fullPath}${fullPath.startsWith(':') ? '' : '/'}${id}`;
 
 
 	const settingDefault = schema[fullPath]?.[id]?.default;
 	if (typeof settingDefault !== "undefined")
 		return settingDefault;
 
-	// type default (TODO)
-
+	// type default
+	switch (schema[fullPath]?.[id]?.type) {
+		case "toggle":
+			return true;
+		case "range":
+		case "slider":
+		case "date":
+		case "time":
+		case "select":
+			return rpc.invoke("settings:fix", entirePath, 0);
+		case "color":
+			return "000000FF";
+		case "file":
+		case "directory":
+		case "text":
+			return "";
+		case "order":
+		case "table":
+			return rpc.invoke("settings:fix", entirePath, []);
+	}
 
 	return null;
 });
@@ -214,37 +309,67 @@ rpc.handle("settings:fix", (event, path, value) => {
 	const sections = path.split(':');
 	const namespace = sections.length === 2 ? sections[0] : 'settings';
 	path = path.replace(`${namespace}:`,'');
-	
+
 	const id = path.split('/').pop();
 	path = path.slice(0, id.length * -1);
 	if (path.endsWith('/')) path = path.slice(0, -1);
-	
+
 	const fullPath = `${namespace}:${path}`;
+	const entirePath = `${fullPath}${fullPath.startsWith(':') ? '' : '/'}${id}`;
+
+	return value; // i'm too lazy rn ngl (will be peak though)
 });
 
 // save settings by schema name
 rpc.handle("settings:save", async (event, name) => {
 	if (!settings[name]) return;
 
-	await rpc.invoke('electron:file.set',
-		Path.join(rpc.invoke('settings:path', 
-			rpc.invoke('settings:get', 'settings:general/settings/settings_directory')
-		), `${name}.json`),
-		JSON.stringify(settings[name])
-	)
+	if (!rpc.invoke("settings:get", "settings:general/settings/unregistered_behavior")) {
+		// don't save unregistered settings
+		const registered = {};
+
+		for (const path of Object.keys(settings[name])) {
+			const validSettings = {};
+
+			for (const id of Object.keys(settings[name][path])) {
+				if (typeof rpc.invoke("settings:get.property", `${path}/${id}`, "type") === "string") {
+					validSettings[id] = settings[name][path][id];
+				}
+			}
+
+			if (Object.keys(validSettings).length) {
+				registered[path] = validSettings;
+			}
+		}
+
+		await rpc.invoke('electron:file.set',
+			Path.join(rpc.invoke('settings:path',
+				rpc.invoke('settings:get', 'settings:general/settings/settings_directory')
+			), `${name}.json`),
+			JSON.stringify(registered)
+		)
+	} else {
+		// we could care less if settings are registered
+		await rpc.invoke('electron:file.set',
+			Path.join(rpc.invoke('settings:path',
+				rpc.invoke('settings:get', 'settings:general/settings/settings_directory')
+			), `${name}.json`),
+			JSON.stringify(settings[name])
+		)
+	}
 });
 
 // load settings by schema name
 rpc.handle("settings:load", async (event, name) => {
 	try {
 		const saved = await rpc.invoke('electron:file.get',
-			Path.join(rpc.invoke('settings:path', 
+			Path.join(rpc.invoke('settings:path',
 				rpc.invoke('settings:get', 'settings:general/settings/settings_directory')
 			), `${name}.json`)
 		)
 
 		for (const path of Object.keys(saved)) {
-			for (const setting of saved[path]) {
+			for (const setting of Object.keys(saved[path])) {
 				rpc.invoke("settings:set.absolute",
 					`${path}${path.endsWith(':') || path.endsWith('/') ? path : `${path}/`}${setting}`,
 				saved[path][setting]);
@@ -255,6 +380,8 @@ rpc.handle("settings:load", async (event, name) => {
 
 
 // helpers
+
+// resolve a chrysalis file path
 rpc.handle("settings:path", (event, path) => {
 	if (typeof path !== "string" || !path) throw new Error("Invalid Path")
 	if (path.startsWith("~/"))

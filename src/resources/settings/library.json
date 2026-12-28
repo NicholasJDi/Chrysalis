@@ -1,7 +1,7 @@
 {
 	"library":{
 		"location":"settings:",
-		"type":"catagory",
+		"type":"category",
 		"name":"Library",
 		"description":"How Chrysalis's Library behaves"
 	},

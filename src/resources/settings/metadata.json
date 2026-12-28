@@ -1,7 +1,7 @@
 {
 	"metadata":{
 		"location":"settings:",
-		"type":"catagory",
+		"type":"category",
 		"name":"Metadata",
 		"description":"Settings for Chrysalis's Metadata (we love metadata here)"
 	},
@@ -15,7 +15,7 @@
 	},
 	"covers":{
 		"location":"settings:metadata",
-		"type":"catagory",
+		"type":"category",
 		"name":"Covers",
 		"description":"Cover Art Settings"
 	},
@@ -43,7 +43,7 @@
 	},
 	"backgrounds":{
 		"location":"settings:metadata",
-		"type":"catagory",
+		"type":"category",
 		"name":"Backgrounds",
 		"description":"Background Art Settings"
 	},
