@@ -1,5 +1,5 @@
 const { type } = require("os");
-const rpc = require("../rpc");
+const rpc = require("./rpc");
 const Path = require("path");
 
 async function initialize() {
